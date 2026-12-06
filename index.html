@@ -12,7 +12,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <title>MiKiRi: wordmark, cat mark and concepts</title>
-<meta name="description" content="MiKiRi brand identity: original integrated cat-and-M wordmark plus an alternate with the cat above the word, embroidery and woven-label studies, a reduced cat mark and cat and koi concepts. Recolour every part live and download each tile as SVG.">
+<meta name="description" content="MiKiRi brand identity: original integrated cat-and-M wordmark plus an alternate with the cat above the word, embroidery and woven-label studies, a reduced cat mark and cat and koi concepts. Recolour every part live and download each tile as SVG, PNG or JPG.">
 <meta property="og:title" content="MiKiRi: wordmark, cat mark and concepts">
 <meta property="og:description" content="The original integrated cat-and-M wordmark, plus an alternate with the cat centered above the word; a fish in the R and round dots over the i's. Recolour any part of any tile.">
 <meta property="og:type" content="website">
@@ -946,7 +946,8 @@ noscript p{margin:24px;font-size:18px}
       '<div class="colors" role="group" aria-labelledby="' + gid + '"><p class="gl" id="' + gid + '">Colours in this tile</p><div class="chips">' + chips + '</div></div>' +
       '<div class="actions"><button type="button" class="btn primary" data-act="dl">Download SVG</button>' +
       '<button type="button" class="btn primary" data-act="png">Download PNG</button>' +
-      '<select class="btn size" data-act="size" aria-label="PNG size for ' + esc(cfg.title) + '">' + sizeOptionsHtml() + '</select>' +
+      '<button type="button" class="btn primary" data-act="jpg">Download JPG</button>' +
+      '<select class="btn size" data-act="size" aria-label="Image size for ' + esc(cfg.title) + '">' + sizeOptionsHtml() + '</select>' +
       '<button type="button" class="btn" data-act="copy">Copy SVG code</button>' +
       '<button type="button" class="btn" data-act="reset" disabled>Reset colours</button></div></div></article>';
   }
@@ -1005,7 +1006,9 @@ noscript p{margin:24px;font-size:18px}
     t.reset.addEventListener('click', function () { resetTile(t); });
     el.querySelector('[data-act=dl]').addEventListener('click', function () { downloadSvg(t); });
     var pg = el.querySelector('[data-act=png]');
-    pg.addEventListener('click', function () { downloadPng(t, pg); });
+    pg.addEventListener('click', function () { downloadRaster(t, pg, 'image/png', 'png'); });
+    var jpg = el.querySelector('[data-act=jpg]');
+    jpg.addEventListener('click', function () { downloadRaster(t, jpg, 'image/jpeg', 'jpg'); });
     var cp = el.querySelector('[data-act=copy]');
     cp.addEventListener('click', function () { copySvg(t, cp); });
     tiles.push(t);
@@ -1041,35 +1044,42 @@ noscript p{margin:24px;font-size:18px}
     addReadableSvgIds(clone, 'tile-' + t.cfg.id);
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
   }
-  function plainDownload(blob, name, touch) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = name; a.rel = 'noopener';
-    if (touch) a.target = '_blank';          /* iOS can't save in place: open it so it can be shared or saved */
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  /* Mobile browsers often ignore the download attribute for Blob URLs.
+     Keep a real, visible save link on screen so the user can tap it manually.
+     On iOS, opening the image lets the user long-press and choose Save to Photos. */
+  var pendingDownloadUrl = null;
+  function showMobileDownload(blob, name, mime) {
+    if (pendingDownloadUrl) URL.revokeObjectURL(pendingDownloadUrl);
+    pendingDownloadUrl = URL.createObjectURL(blob);
+    var panel = document.getElementById('mikiri-download-help');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'mikiri-download-help';
+      panel.style.cssText = 'position:fixed;z-index:99999;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:14px 16px;background:#242318;color:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.28);font:14px/1.45 system-ui,sans-serif;';
+      document.body.appendChild(panel);
+    }
+    var isImage = mime === 'image/png' || mime === 'image/jpeg';
+    panel.innerHTML = '<div style="font-weight:700;margin-bottom:5px">Your file is ready</div>' +
+      '<div style="opacity:.85;margin-bottom:10px">' + (isImage ? 'Tap the link to open the image. If it opens in a new tab, long-press it and choose Save Image / Download.' : 'Tap the link to save the file. If your browser opens a preview, use its share or download option.') + '</div>' +
+      '<a id="mikiri-download-link" style="display:inline-block;background:#e6e0bc;color:#242318;text-decoration:none;font-weight:700;border-radius:8px;padding:10px 14px;margin-right:8px" download="' + name.replace(/"/g, '') + '" ' + (isImage ? 'target="_blank" rel="noopener"' : '') + '>Open / save ' + name.replace(/</g, '&lt;') + '</a>' +
+      '<button type="button" id="mikiri-download-close" style="background:transparent;color:#fff;border:1px solid #aaa;border-radius:8px;padding:9px 12px">Close</button>';
+    var link = panel.querySelector('#mikiri-download-link');
+    link.href = pendingDownloadUrl;
+    panel.querySelector('#mikiri-download-close').addEventListener('click', function () { panel.remove(); });
   }
   function saveBlob(blob, name, mime) {
     var touch = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
-    /* phones: the share sheet has a Save to Files / Save to device option */
-    if (touch && navigator.canShare && window.File) {
-      try {
-        var file = new File([blob], name, { type: mime });
-        if (navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: name }).catch(function (e) {
-            if (!e || e.name !== 'AbortError') plainDownload(blob, name, touch);
-          });
-          return;
-        }
-      } catch (e) { /* fall through */ }
-    }
-    plainDownload(blob, name, touch);
+    if (touch) { showMobileDownload(blob, name, mime); return; }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
   function downloadSvg(t) {
-    saveBlob(new Blob([buildSvgString(t)], { type: 'image/svg+xml' }), 'mikiri-' + t.cfg.id + '.svg', 'image/svg+xml');
+    saveBlob(new Blob([buildSvgString(t)], { type: 'image/svg+xml;charset=utf-8' }), 'mikiri-' + t.cfg.id + '.svg', 'image/svg+xml');
   }
-  /* PNG: draw the baked SVG onto a canvas at 2x (2000 px for a square tile) */
-  /* sizes: w/h are the canvas in px (0 = tile size at 2x); pad shrinks the artwork inside the canvas */
+  /* Raster export: canvas renders the live-colour SVG to PNG or high-quality JPG. */
   var SIZES = [
     { id: 'orig', label: 'Original size (2×)', w: 0, h: 0, pad: 1 },
     { id: 'dp', label: 'Square DP, 1080 × 1080', w: 1080, h: 1080, pad: 1 },
@@ -1085,8 +1095,7 @@ noscript p{margin:24px;font-size:18px}
   function sizeOptionsHtml() {
     return SIZES.map(function (s) { return '<option value="' + s.id + '">' + esc(s.label) + '</option>'; }).join('');
   }
-  /* the artwork is fitted inside the chosen canvas and centred, the rest is the tile's background colour */
-  function downloadPng(t, btn) {
+  function downloadRaster(t, btn, mime, ext) {
     var label = btn.textContent;
     var sel = t.el.querySelector('[data-act=size]');
     var size = SIZES.filter(function (s) { return s.id === sel.value; })[0] || SIZES[0];
@@ -1096,21 +1105,22 @@ noscript p{margin:24px;font-size:18px}
     var k = Math.min(W / vw, H / vh) * size.pad, dw = vw * k, dh = vh * k;
     var bgEl = t.el.querySelector('.art [data-p="bg"]');
     var bgc = bgEl ? getComputedStyle(bgEl).fill : '#ffffff';
-    function fail() { btn.textContent = 'PNG failed'; setTimeout(function () { btn.textContent = label; }, 1800); }
-    btn.textContent = 'Making PNG…';
+    function fail() { btn.textContent = ext.toUpperCase() + ' failed'; setTimeout(function () { btn.textContent = label; }, 1800); }
+    btn.textContent = 'Making ' + ext.toUpperCase() + '…';
     var img = new Image();
     img.onload = function () {
       try {
         var c = document.createElement('canvas');
         c.width = W; c.height = H;
         var g = c.getContext('2d');
+        /* JPG has no transparency: use the tile's actual background colour. */
         g.fillStyle = bgc; g.fillRect(0, 0, W, H);
         g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
         c.toBlob(function (b) {
           btn.textContent = label;
           if (!b) { fail(); return; }
-          saveBlob(b, 'mikiri-' + t.cfg.id + '-' + W + 'x' + H + '.png', 'image/png');
-        }, 'image/png');
+          saveBlob(b, 'mikiri-' + t.cfg.id + '-' + W + 'x' + H + '.' + ext, mime);
+        }, mime, ext === 'jpg' ? 0.94 : undefined);
       } catch (e) { fail(); }
     };
     img.onerror = fail;
