@@ -771,6 +771,7 @@ noscript p{margin:24px;font-size:18px}
       '<div class="meta"><h3>' + esc(cfg.title) + '</h3><p class="d">' + esc(cfg.desc) + '</p>' +
       '<div class="colors" role="group" aria-labelledby="' + gid + '"><p class="gl" id="' + gid + '">Colours in this tile</p><div class="chips">' + chips + '</div></div>' +
       '<div class="actions"><button type="button" class="btn primary" data-act="dl">Download SVG</button>' +
+      '<button type="button" class="btn" data-act="copy">Copy SVG code</button>' +
       '<button type="button" class="btn" data-act="reset" disabled>Reset colours</button></div></div></article>';
   }
 
@@ -827,6 +828,8 @@ noscript p{margin:24px;font-size:18px}
     });
     t.reset.addEventListener('click', function () { resetTile(t); });
     el.querySelector('[data-act=dl]').addEventListener('click', function () { downloadSvg(t); });
+    var cp = el.querySelector('[data-act=copy]');
+    cp.addEventListener('click', function () { copySvg(t, cp); });
     tiles.push(t);
     cfg.controls.forEach(function (c) { syncChip(t, c); });
   }
@@ -859,12 +862,49 @@ noscript p{margin:24px;font-size:18px}
     }
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
   }
-  function downloadSvg(t) {
-    var blob = new Blob([buildSvgString(t)], { type: 'image/svg+xml' });
+  function plainDownload(blob, name, touch) {
+    var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'mikiri-' + t.cfg.id + '.svg';
+    a.href = url; a.download = name; a.rel = 'noopener';
+    if (touch) a.target = '_blank';          /* iOS can't save in place: open it so it can be shared or saved */
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  function downloadSvg(t) {
+    var name = 'mikiri-' + t.cfg.id + '.svg';
+    var blob = new Blob([buildSvgString(t)], { type: 'image/svg+xml' });
+    var touch = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+    /* phones: the share sheet has a Save to Files / Save to device option */
+    if (touch && navigator.canShare && window.File) {
+      try {
+        var file = new File([blob], name, { type: 'image/svg+xml' });
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: name }).catch(function (e) {
+            if (!e || e.name !== 'AbortError') plainDownload(blob, name, touch);
+          });
+          return;
+        }
+      } catch (e) { /* fall through */ }
+    }
+    plainDownload(blob, name, touch);
+  }
+  function copySvg(t, btn) {
+    var s = buildSvgString(t), label = btn.textContent;
+    function done(ok) {
+      btn.textContent = ok ? 'Copied' : 'Copy failed';
+      setTimeout(function () { btn.textContent = label; }, 1600);
+    }
+    function legacy() {
+      var ta = document.createElement('textarea'), ok = false;
+      ta.value = s; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, s.length);
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove(); done(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(s).then(function () { done(true); }, legacy);
+    } else { legacy(); }
   }
   window.__mikiri = { buildSvgString: buildSvgString, tiles: tiles };
 
