@@ -12,9 +12,9 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <title>MiKiRi: wordmark, cat mark and concepts</title>
-<meta name="description" content="MiKiRi brand identity: a cat-head M wordmark, embroidery and woven-label studies, a reduced cat mark and cat and koi concepts. Recolour every part live and download each tile as SVG.">
+<meta name="description" content="MiKiRi brand identity: original integrated cat-and-M wordmark plus an alternate with the cat above the word, embroidery and woven-label studies, a reduced cat mark and cat and koi concepts. Recolour every part live and download each tile as SVG.">
 <meta property="og:title" content="MiKiRi: wordmark, cat mark and concepts">
-<meta property="og:description" content="A cat-head M inside a bold block M, a fish in the R and round dots over the i's. Recolour any part of any tile.">
+<meta property="og:description" content="The original integrated cat-and-M wordmark, plus an alternate with the cat centered above the word; a fish in the R and round dots over the i's. Recolour any part of any tile.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,6 +105,14 @@ select.btn.size{max-width:100%;padding-right:10px}
 .tile[data-hl] .editing{opacity:1}
 @media (prefers-reduced-motion:reduce){.art svg [data-p],.editing{transition:none}}
 
+/* visible SVG ID reference under each artwork */
+.svg-id-panel{margin-top:12px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px 12px}
+.svg-id-panel summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)}
+.svg-id-panel .svg-id-note{font-size:12px;color:var(--muted);margin:7px 0}
+.svg-id-list{display:grid;gap:5px;margin:8px 0 2px;padding:0;list-style:none;max-height:220px;overflow:auto}
+.svg-id-list li{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:12px;line-height:1.35}
+.svg-id-list code{font-size:11px;overflow-wrap:anywhere;color:#34321F;background:#f3f1e6;border-radius:4px;padding:2px 5px}
+.svg-id-list .svg-tag{flex:none;color:var(--muted);min-width:42px}
 footer{margin-top:clamp(64px,10vw,112px);padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;max-width:72ch}
 footer p{margin:0 0 8px}
 noscript p{margin:24px;font-size:18px}
@@ -118,7 +126,7 @@ noscript p{margin:24px;font-size:18px}
 <div class="wrap">
   <header class="top">
     <h1 id="logo" aria-label="MiKiRi"></h1>
-    <p class="lead">A cat-head M inside a bold block M, a fish in the R and round dots over the i’s. Tap any colour swatch below a tile to recolour that part, and download the result as an SVG.</p>
+    <p class="lead">A separate cat head above a bold block M, a fish in the R and round dots over the i’s. Tap any colour swatch below a tile to recolour that part, and download the result as an SVG.</p>
 
     <div class="palette" aria-labelledby="pal-h">
       <div class="pal-right">
@@ -168,14 +176,51 @@ noscript p{margin:24px;font-size:18px}
   function fp(p) { return 'data-p="' + p + '" style="fill:var(--' + p + ')"'; }
   function sk(p, w) { return 'data-p="' + p + '" style="fill:none;stroke:var(--' + p + ');stroke-width:' + w + '" stroke-linejoin="miter"'; }
   function bg(w, h) { return '<rect ' + fp('bg') + ' width="' + w + '" height="' + h + '"/>'; }
+  /* Give every SVG element a readable, tile-specific ID for easy inspection/editing. */
+  function addReadableSvgIds(svg, prefix) {
+    if (!svg) return;
+    prefix = String(prefix || 'mikiri-svg').toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+    svg.setAttribute('id', prefix + '-svg');
+    var counts = Object.create(null);
+    var nodes = svg.querySelectorAll('*');
+    nodes.forEach(function (el) {
+      var oldId = el.getAttribute('id');
+      var part = el.getAttribute('data-p');
+      var tag = el.tagName.toLowerCase();
+      var label = part ? part.toLowerCase().replace(/[^a-z0-9_-]+/g, '-') : tag;
+      if (oldId && oldId.indexOf(prefix + '-') !== 0) label = oldId.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+      if (!label) label = tag;
+      counts[label] = (counts[label] || 0) + 1;
+      var readableId = prefix + '-' + label + '-' + String(counts[label]).padStart(2, '0');
+      el.setAttribute('id', readableId);
+      if (oldId) {
+        var all = svg.querySelectorAll('*');
+        all.forEach(function (refEl) {
+          Array.prototype.slice.call(refEl.attributes || []).forEach(function (attr) {
+            if (attr.value.indexOf('url(#' + oldId + ')') !== -1) {
+              refEl.setAttribute(attr.name, attr.value.split('url(#' + oldId + ')').join('url(#' + readableId + ')'));
+            }
+            if ((attr.name === 'href' || attr.name === 'xlink:href') && attr.value === '#' + oldId) {
+              refEl.setAttribute(attr.name, '#' + readableId);
+            }
+          });
+        });
+      }
+    });
+  }
   function place(s, cx, cy, lx, ly) {
     lx = lx == null ? 163.5 : lx; ly = ly == null ? 54 : ly;
     return 'translate(' + (cx - lx * s).toFixed(2) + ' ' + (cy - ly * s).toFixed(2) + ') scale(' + s + ')';
   }
 
-  /* production wordmark: M outline + cat head + i · K · i · R · i */
+  /* original production wordmark: cat head integrated into the M */
   function iDot(x) {
     return '<g transform="translate(' + x + ' 0)"><path ' + fp('letters') + ' d="' + I_STEM + '"/><circle ' + fp('dots') + ' cx="4.5" cy="15.3" r="5.8"/></g>';
+  }
+  /* Fish-scale i: same stem and placement as the original i, using the
+     exact ESCALE silhouette from the final i in the embroidery wordmark. */
+  function iFishScale(x) {
+    return '<g transform="translate(' + x + ' 0)"><path ' + fp('letters') + ' d="' + I_STEM + '"/><path ' + fp('dots') + ' fill-rule="evenodd" d="' + ESCALE + '"/></g>';
   }
   function wm() {
     return '<g transform="translate(-11.7 0)">' +
@@ -188,6 +233,73 @@ noscript p{margin:24px;font-size:18px}
       iDot(228.4) +
       '<path ' + fp('letters') + ' fill-rule="evenodd" transform="translate(256.4 0)" d="' + R_FISH + '"/>' +
       iDot(341.4) +
+    '</g>';
+  }
+
+  /* alternate wordmark: cat head centred above the full word */
+  function wmCatAbove() {
+    return '<g transform="translate(-11.7 0)">' +
+      '<g transform="translate(' + MTX.toFixed(3) + ' ' + MTY.toFixed(3) + ') scale(' + MS.toFixed(4) + ')">' +
+        '<path ' + fp('mout') + ' d="' + MO + '"/>' +
+      '</g>' +
+      '<path ' + fp('cat') + ' fill-rule="evenodd" transform="translate(129 -108) scale(.8)" d="' + HM + '"/>' +
+      iDot(115.4) +
+      '<path ' + fp('letters') + ' transform="translate(141.4 0)" d="' + K_NEW + '"/>' +
+      iDot(228.4) +
+      '<path ' + fp('letters') + ' fill-rule="evenodd" transform="translate(256.4 0)" d="' + R_FISH + '"/>' +
+      iDot(341.4) +
+    '</g>';
+  }
+
+  /* alternate cat-above wordmark using the M path from the embroidery wordmark */
+  function wmCatAboveEmbroideryM() {
+    return '<g transform="translate(-11.7 0)">' +
+      '<path ' + fp('mout') + ' d="' + EM + '"/>' +
+      '<path ' + fp('cat') + ' fill-rule="evenodd" transform="translate(129 -108) scale(.8)" d="' + HM + '"/>' +
+      iDot(115.4) +
+      '<path ' + fp('letters') + ' transform="translate(141.4 0)" d="' + K_NEW + '"/>' +
+      iDot(228.4) +
+      '<path ' + fp('letters') + ' fill-rule="evenodd" transform="translate(256.4 0)" d="' + R_FISH + '"/>' +
+      iDot(341.4) +
+    '</g>';
+  }
+
+  /* New variants: all three i's use the embroidery wordmark's fish scale. */
+  function wmFishScale() {
+    return '<g transform="translate(-11.7 0)">' +
+      '<g transform="translate(' + MTX.toFixed(3) + ' ' + MTY.toFixed(3) + ') scale(' + MS.toFixed(4) + ')">' +
+        '<path ' + fp('mout') + ' d="' + MO + '"/>' +
+        '<path ' + fp('cat') + ' fill-rule="evenodd" transform="translate(-9.6 -10.4) scale(1.2)" d="' + HM + '"/>' +
+      '</g>' +
+      iFishScale(115.4) +
+      '<path ' + fp('letters') + ' transform="translate(141.4 0)" d="' + K_NEW + '"/>' +
+      iFishScale(228.4) +
+      '<path ' + fp('letters') + ' fill-rule="evenodd" transform="translate(256.4 0)" d="' + R_FISH + '"/>' +
+      iFishScale(341.4) +
+    '</g>';
+  }
+  function wmCatAboveFishScale() {
+    return '<g transform="translate(-11.7 0)">' +
+      '<g transform="translate(' + MTX.toFixed(3) + ' ' + MTY.toFixed(3) + ') scale(' + MS.toFixed(4) + ')">' +
+        '<path ' + fp('mout') + ' d="' + MO + '"/>' +
+      '</g>' +
+      '<path ' + fp('cat') + ' fill-rule="evenodd" transform="translate(129 -108) scale(.8)" d="' + HM + '"/>' +
+      iFishScale(115.4) +
+      '<path ' + fp('letters') + ' transform="translate(141.4 0)" d="' + K_NEW + '"/>' +
+      iFishScale(228.4) +
+      '<path ' + fp('letters') + ' fill-rule="evenodd" transform="translate(256.4 0)" d="' + R_FISH + '"/>' +
+      iFishScale(341.4) +
+    '</g>';
+  }
+  function wmCatAboveEmbroideryMFishScale() {
+    return '<g transform="translate(-11.7 0)">' +
+      '<path ' + fp('mout') + ' d="' + EM + '"/>' +
+      '<path ' + fp('cat') + ' fill-rule="evenodd" transform="translate(129 -108) scale(.8)" d="' + HM + '"/>' +
+      iFishScale(115.4) +
+      '<path ' + fp('letters') + ' transform="translate(141.4 0)" d="' + K_NEW + '"/>' +
+      iFishScale(228.4) +
+      '<path ' + fp('letters') + ' fill-rule="evenodd" transform="translate(256.4 0)" d="' + R_FISH + '"/>' +
+      iFishScale(341.4) +
     '</g>';
   }
 
@@ -289,13 +401,43 @@ noscript p{margin:24px;font-size:18px}
   var SECTIONS = [
     {
       id: 'wordmark', title: 'Wordmark',
-      blurb: 'The cat-head M sits inside a bold block M with sharp corners, the same height as the K and R.',
+      blurb: 'The original integrated cat-and-M wordmark is preserved, with an alternate version showing the cat head centered above the full word as a separate item.',
       tiles: [{
         id: 'wordmark', hero: true, vb: [1000, 600], title: 'Embroidery wordmark',
-        desc: 'The M outline and the cat head are separate shapes with a clear gap between them. The cat’s eyes and the fish in the R are cut-outs, so the letters can stay one thread colour; only the round i dots take a second colour.',
+        desc: 'The original design: the cat head is integrated into the bold block M. The cat’s eyes and the fish in the R are cut-outs, so the letters can stay one thread colour; only the round i dots take a second colour.',
         controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('mout', 'M outline', 'var(--bone)'), ctl('cat', 'Cat head', 'var(--bone)'),
                    ctl('letters', 'Letters (i, K, R)', 'var(--bone)'), ctl('dots', 'i dots', 'var(--oy)')],
         art: function () { return bg(1000, 600) + '<g transform="' + place(2.4, 500, 300) + '">' + wm() + '</g>'; }
+      }, {
+        id: 'wordmark-cat-above', vb: [1000, 700], title: 'Wordmark — cat above',
+        desc: 'An alternate composition. The original cat-head design is kept intact and placed above the middle of the complete MiKiRi wordmark, with generous space so it reads as a separate mark. The fish in the R and the three customizable i dots remain unchanged.',
+        controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('mout', 'M outline', 'var(--bone)'), ctl('cat', 'Cat head', 'var(--bone)'),
+                   ctl('letters', 'Letters (i, K, R)', 'var(--bone)'), ctl('dots', 'i dots', 'var(--oy)')],
+        art: function () { return bg(1000, 700) + '<g transform="' + place(1.9, 500, 370) + '">' + wmCatAbove() + '</g>'; }
+      }, {
+        id: 'wordmark-cat-above-ep-m', vb: [1000, 700], title: 'Wordmark — cat above, embroidery M',
+        desc: 'A new variation combining the cat-above layout with the exact M shape used in the single-colour embroidery wordmark. All other parts of the cat-above wordmark remain unchanged.',
+        controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('mout', 'Embroidery M', 'var(--bone)'), ctl('cat', 'Cat head', 'var(--bone)'),
+                   ctl('letters', 'Letters (i, K, R)', 'var(--bone)'), ctl('dots', 'i dots', 'var(--oy)')],
+        art: function () { return bg(1000, 700) + '<g transform="' + place(1.9, 500, 370) + '">' + wmCatAboveEmbroideryM() + '</g>'; }
+      }, {
+        id: 'wordmark-fish-scale-is', vb: [1000, 600], title: 'Embroidery wordmark — fish-scale i’s',
+        desc: 'The original integrated cat-and-M wordmark, with the embroidery wordmark’s fish-scale shape replacing all three i dots.',
+        controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('mout', 'M outline', 'var(--bone)'), ctl('cat', 'Cat head', 'var(--bone)'),
+                   ctl('letters', 'Letters (i, K, R)', 'var(--bone)'), ctl('dots', 'Fish-scale i details', 'var(--oy)')],
+        art: function () { return bg(1000, 600) + '<g transform="' + place(2.4, 500, 300) + '">' + wmFishScale() + '</g>'; }
+      }, {
+        id: 'wordmark-cat-above-fish-scale-is', vb: [1000, 700], title: 'Wordmark — cat above, fish-scale i’s',
+        desc: 'The cat-above composition, with all three round i dots replaced by the fish-scale silhouette from the embroidery wordmark.',
+        controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('mout', 'M outline', 'var(--bone)'), ctl('cat', 'Cat head', 'var(--bone)'),
+                   ctl('letters', 'Letters (i, K, R)', 'var(--bone)'), ctl('dots', 'Fish-scale i details', 'var(--oy)')],
+        art: function () { return bg(1000, 700) + '<g transform="' + place(1.9, 500, 370) + '">' + wmCatAboveFishScale() + '</g>'; }
+      }, {
+        id: 'wordmark-cat-above-ep-m-fish-scale-is', vb: [1000, 700], title: 'Wordmark — cat above, embroidery M, fish-scale i’s',
+        desc: 'The cat-above composition with the exact embroidery M shape and the fish-scale silhouette replacing all three i dots.',
+        controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('mout', 'Embroidery M', 'var(--bone)'), ctl('cat', 'Cat head', 'var(--bone)'),
+                   ctl('letters', 'Letters (i, K, R)', 'var(--bone)'), ctl('dots', 'Fish-scale i details', 'var(--oy)')],
+        art: function () { return bg(1000, 700) + '<g transform="' + place(1.9, 500, 370) + '">' + wmCatAboveEmbroideryMFishScale() + '</g>'; }
       }]
     },
     {
@@ -328,7 +470,7 @@ noscript p{margin:24px;font-size:18px}
       tiles: [
         {
           id: 'ladder', vb: [1000, 1000], title: 'Size ladder',
-          desc: 'Five sizes to find where the cat’s eyes, the fish and the i dots stop reading, and where the gap between the M outline and the cat head closes up. That sets the minimum size.',
+          desc: 'Five sizes to find where the cat’s eyes, the fish and the i dots stop reading, and where the gap between the cat head and the M closes up. That sets the minimum size.',
           controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('wm', 'Wordmark', 'var(--bone)', WM_PARTS), ctl('dots', 'i dots', 'var(--oy)')],
           extra: WM_DERIVED,
           art: function () {
@@ -689,7 +831,36 @@ noscript p{margin:24px;font-size:18px}
     { name: 'Newsprint', c: ['#1d1d1b', '#e8e2d0', '#d8402f'] },
     { name: 'Risograph', c: ['#202b6b', '#fdf1e3', '#ff4fa0'] },
     { name: 'Plaster', c: ['#4b3f3b', '#efe6dc', '#7aa6a1'] },
-    { name: 'Penicillin', c: ['#1b2a24', '#e8f0e0', '#8fd1a6'] }
+    { name: 'Penicillin', c: ['#1b2a24', '#e8f0e0', '#8fd1a6'] },
+    /* Experimental / avant-garde additions */
+    { name: 'Acid carnival', c: ['#241044', '#f4ff3f', '#ff3d9a'] },
+    { name: 'Punk photocopy', c: ['#090909', '#f7f2e8', '#ff1744'] },
+    { name: 'Toxic orchid', c: ['#24102f', '#d8ff00', '#ff69d2'] },
+    { name: 'Cyber yuzu', c: ['#101c2c', '#fff6d5', '#d7ff00'] },
+    { name: 'Plasma lagoon', c: ['#071f35', '#f2eaff', '#00f5d4'] },
+    { name: 'Hot-wired lilac', c: ['#271044', '#f6e9ff', '#ff4fd8'] },
+    { name: 'Magma velvet', c: ['#230b18', '#ffe0a6', '#ff3b16'] },
+    { name: 'Alien marzipan', c: ['#193b38', '#f5e9c9', '#b7ff4a'] },
+    { name: 'Ultraviolet bruise', c: ['#10051f', '#f4d9ff', '#7c3cff'] },
+    { name: 'Digital guava', c: ['#3b1235', '#f9f1d0', '#ff5f6d'] },
+    { name: 'Poolside mutant', c: ['#003b46', '#f7f4e8', '#ff7b00'] },
+    { name: 'Laser tomato', c: ['#171717', '#f4f0df', '#ff2e00'] },
+    { name: 'Kinetic pistachio', c: ['#24351d', '#f5f0d7', '#e3ff00'] },
+    { name: 'Candy static', c: ['#24142e', '#fff0fa', '#ff49b5'] },
+    { name: 'Deep-sea rave', c: ['#061b2b', '#d9faff', '#00c2ff'] },
+    { name: 'Chrome papaya', c: ['#29272e', '#f1e8d9', '#ff9f1c'] },
+    { name: 'Sour plum', c: ['#32102f', '#e9f78a', '#a8ff00'] },
+    { name: 'Fluoro koi', c: ['#102b32', '#fff4dc', '#ff4d00'] },
+    { name: 'Neon reliquary', c: ['#201b2c', '#e8d8b8', '#c6ff00'] },
+    { name: 'Feral sherbet', c: ['#3a1631', '#ffe4c7', '#ff7bd5'] },
+    { name: 'Acid inkblot', c: ['#151515', '#f1f0e8', '#a6ff00'] },
+    { name: 'Glitch coral', c: ['#102b36', '#f8e9e2', '#ff4268'] },
+    { name: 'Electric persimmon', c: ['#1b1740', '#fff0d4', '#ff6a00'] },
+    { name: 'Moonbase slime', c: ['#252a35', '#e9f4f0', '#b6ff3b'] },
+    { name: 'Riot sorbet', c: ['#2b1037', '#fce8d5', '#ff3864'] },
+    { name: 'Vermilion glitch', c: ['#101010', '#e9e4d7', '#ff3b30'] },
+    { name: 'Biolume algae', c: ['#062b2a', '#e2f4d9', '#42ffb0'] },
+    { name: 'Synthetic saffron', c: ['#261b12', '#f9edcf', '#ffcf00'] }
   ];
 
   var tiles = [];      /* {el, cfg, over:Set, chips:{key:{box,color,hex}}, reset, badge} */
@@ -757,6 +928,7 @@ noscript p{margin:24px;font-size:18px}
     var h = document.getElementById('logo');
     if (!h.firstChild) {
       h.innerHTML = '<svg viewBox="-14 -3 354 114" role="img" aria-label="MiKiRi" style="--mout:var(--ground);--cat:var(--ground);--letters:var(--ground);--dots:var(--oy)">' + wm() + '</svg>';
+      addReadableSvgIds(h.querySelector('svg'), 'header-wordmark');
     }
   }
 
@@ -769,6 +941,7 @@ noscript p{margin:24px;font-size:18px}
     return '<article class="tile' + (cfg.hero ? ' hero' : '') + '" id="' + cfg.id + '">' +
       '<div class="art"><svg viewBox="0 0 ' + cfg.vb[0] + ' ' + cfg.vb[1] + '" role="img" aria-label="' + esc(cfg.title) + '">' + cfg.art() + '</svg>' +
       '<span class="editing" role="status" aria-live="polite"></span></div>' +
+      '<details class="svg-id-panel"><summary>Show SVG element IDs</summary><p class="svg-id-note">IDs assigned to the SVG elements in this artwork. Use these exact values when editing the SVG.</p><ul class="svg-id-list"></ul></details>' +
       '<div class="meta"><h3>' + esc(cfg.title) + '</h3><p class="d">' + esc(cfg.desc) + '</p>' +
       '<div class="colors" role="group" aria-labelledby="' + gid + '"><p class="gl" id="' + gid + '">Colours in this tile</p><div class="chips">' + chips + '</div></div>' +
       '<div class="actions"><button type="button" class="btn primary" data-act="dl">Download SVG</button>' +
@@ -865,6 +1038,7 @@ noscript p{margin:24px;font-size:18px}
       if (!defs) { defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); clone.insertBefore(defs, clone.firstChild); }
       defs.insertAdjacentHTML('beforeend', BRUSH);
     }
+    addReadableSvgIds(clone, 'tile-' + t.cfg.id);
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
   }
   function plainDownload(blob, name, touch) {
@@ -972,13 +1146,26 @@ noscript p{margin:24px;font-size:18px}
       return '<section class="sec" id="sec-' + s.id + '" aria-labelledby="h-' + s.id + '"><h2 id="h-' + s.id + '">' + esc(s.title) + '</h2><p class="blurb">' + esc(s.blurb) + '</p><div class="grid">' + body + '</div></section>';
     }).join('');
     SECTIONS.forEach(function (s) {
-      s.tiles.forEach(function (cfg) { initTile(document.getElementById(cfg.id), cfg); });
+      s.tiles.forEach(function (cfg) {
+        var tileEl = document.getElementById(cfg.id);
+        var tileSvg = tileEl.querySelector('.art svg');
+        addReadableSvgIds(tileSvg, 'tile-' + cfg.id);
+        var idList = tileEl.querySelector('.svg-id-list');
+        var idNodes = [tileSvg].concat(Array.prototype.slice.call(tileSvg.querySelectorAll('[id]')));
+        idList.innerHTML = idNodes.map(function (node) {
+          var tag = node.tagName.toLowerCase();
+          var id = node.getAttribute('id');
+          var part = node.getAttribute('data-p');
+          return '<li><span class="svg-tag">' + esc(tag) + (part ? ' · ' + esc(part) : '') + '</span><code>' + esc(id) + '</code></li>';
+        }).join('');
+        initTile(tileEl, cfg);
+      });
     });
     buildPalette();
     renderLogo();
 
     /* favicon: the cat head on the ground colour */
-    var fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#34321F"/><path fill="#E6E0BC" fill-rule="evenodd" d="' + HM + '"/></svg>';
+    var fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" id="favicon-svg"><rect id="favicon-background" width="100" height="100" rx="20" fill="#34321F"/><path id="favicon-cat-head" fill="#E6E0BC" fill-rule="evenodd" d="' + HM + '"/></svg>';
     var link = document.createElement('link');
     link.rel = 'icon'; link.type = 'image/svg+xml'; link.href = 'data:image/svg+xml,' + encodeURIComponent(fav);
     document.head.appendChild(link);
