@@ -95,6 +95,7 @@ section.sec>p.blurb{margin:10px 0 0;max-width:62ch;color:var(--muted);font-size:
 .btn.primary{background:var(--ground);border-color:var(--ground);color:#fff}
 .btn.primary:hover{background:#4a4730}
 .btn[disabled]{opacity:.4;cursor:default}
+select.btn.size{max-width:100%;padding-right:10px}
 
 /* dim everything except the part being edited */
 .art svg [data-p]{transition:opacity .15s}
@@ -771,6 +772,8 @@ noscript p{margin:24px;font-size:18px}
       '<div class="meta"><h3>' + esc(cfg.title) + '</h3><p class="d">' + esc(cfg.desc) + '</p>' +
       '<div class="colors" role="group" aria-labelledby="' + gid + '"><p class="gl" id="' + gid + '">Colours in this tile</p><div class="chips">' + chips + '</div></div>' +
       '<div class="actions"><button type="button" class="btn primary" data-act="dl">Download SVG</button>' +
+      '<button type="button" class="btn primary" data-act="png">Download PNG</button>' +
+      '<select class="btn size" data-act="size" aria-label="PNG size for ' + esc(cfg.title) + '">' + sizeOptionsHtml() + '</select>' +
       '<button type="button" class="btn" data-act="copy">Copy SVG code</button>' +
       '<button type="button" class="btn" data-act="reset" disabled>Reset colours</button></div></div></article>';
   }
@@ -828,6 +831,8 @@ noscript p{margin:24px;font-size:18px}
     });
     t.reset.addEventListener('click', function () { resetTile(t); });
     el.querySelector('[data-act=dl]').addEventListener('click', function () { downloadSvg(t); });
+    var pg = el.querySelector('[data-act=png]');
+    pg.addEventListener('click', function () { downloadPng(t, pg); });
     var cp = el.querySelector('[data-act=copy]');
     cp.addEventListener('click', function () { copySvg(t, cp); });
     tiles.push(t);
@@ -870,14 +875,12 @@ noscript p{margin:24px;font-size:18px}
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
-  function downloadSvg(t) {
-    var name = 'mikiri-' + t.cfg.id + '.svg';
-    var blob = new Blob([buildSvgString(t)], { type: 'image/svg+xml' });
+  function saveBlob(blob, name, mime) {
     var touch = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
     /* phones: the share sheet has a Save to Files / Save to device option */
     if (touch && navigator.canShare && window.File) {
       try {
-        var file = new File([blob], name, { type: 'image/svg+xml' });
+        var file = new File([blob], name, { type: mime });
         if (navigator.canShare({ files: [file] })) {
           navigator.share({ files: [file], title: name }).catch(function (e) {
             if (!e || e.name !== 'AbortError') plainDownload(blob, name, touch);
@@ -887,6 +890,57 @@ noscript p{margin:24px;font-size:18px}
       } catch (e) { /* fall through */ }
     }
     plainDownload(blob, name, touch);
+  }
+  function downloadSvg(t) {
+    saveBlob(new Blob([buildSvgString(t)], { type: 'image/svg+xml' }), 'mikiri-' + t.cfg.id + '.svg', 'image/svg+xml');
+  }
+  /* PNG: draw the baked SVG onto a canvas at 2x (2000 px for a square tile) */
+  /* sizes: w/h are the canvas in px (0 = tile size at 2x); pad shrinks the artwork inside the canvas */
+  var SIZES = [
+    { id: 'orig', label: 'Original size (2×)', w: 0, h: 0, pad: 1 },
+    { id: 'dp', label: 'Square DP, 1080 × 1080', w: 1080, h: 1080, pad: 1 },
+    { id: 'dpc', label: 'Round DP safe margin, 1080 × 1080', w: 1080, h: 1080, pad: 0.72 },
+    { id: 'ig', label: 'Instagram post 4:5, 1080 × 1350', w: 1080, h: 1350, pad: 1 },
+    { id: 'story', label: 'Story / Reel 9:16, 1080 × 1920', w: 1080, h: 1920, pad: 1 },
+    { id: 'wide', label: 'Landscape 16:9, 1920 × 1080', w: 1920, h: 1080, pad: 1 },
+    { id: 'banner', label: 'Banner 3:1, 1500 × 500', w: 1500, h: 500, pad: 1 },
+    { id: 'pin', label: 'Pinterest 2:3, 1000 × 1500', w: 1000, h: 1500, pad: 1 },
+    { id: 'icon', label: 'Small icon, 512 × 512', w: 512, h: 512, pad: 1 },
+    { id: 'big', label: 'Large square, 3000 × 3000', w: 3000, h: 3000, pad: 1 }
+  ];
+  function sizeOptionsHtml() {
+    return SIZES.map(function (s) { return '<option value="' + s.id + '">' + esc(s.label) + '</option>'; }).join('');
+  }
+  /* the artwork is fitted inside the chosen canvas and centred, the rest is the tile's background colour */
+  function downloadPng(t, btn) {
+    var label = btn.textContent;
+    var sel = t.el.querySelector('[data-act=size]');
+    var size = SIZES.filter(function (s) { return s.id === sel.value; })[0] || SIZES[0];
+    var vb = t.el.querySelector('.art svg').getAttribute('viewBox').split(' ');
+    var vw = +vb[2], vh = +vb[3];
+    var W = size.w || vw * 2, H = size.h || vh * 2;
+    var k = Math.min(W / vw, H / vh) * size.pad, dw = vw * k, dh = vh * k;
+    var bgEl = t.el.querySelector('.art [data-p="bg"]');
+    var bgc = bgEl ? getComputedStyle(bgEl).fill : '#ffffff';
+    function fail() { btn.textContent = 'PNG failed'; setTimeout(function () { btn.textContent = label; }, 1800); }
+    btn.textContent = 'Making PNG…';
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        var g = c.getContext('2d');
+        g.fillStyle = bgc; g.fillRect(0, 0, W, H);
+        g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        c.toBlob(function (b) {
+          btn.textContent = label;
+          if (!b) { fail(); return; }
+          saveBlob(b, 'mikiri-' + t.cfg.id + '-' + W + 'x' + H + '.png', 'image/png');
+        }, 'image/png');
+      } catch (e) { fail(); }
+    };
+    img.onerror = fail;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildSvgString(t));
   }
   function copySvg(t, btn) {
     var s = buildSvgString(t), label = btn.textContent;
