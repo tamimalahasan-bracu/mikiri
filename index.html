@@ -303,6 +303,35 @@ noscript p{margin:24px;font-size:18px}
     '</g>';
   }
 
+  /* ---- M-style K and R: stroke weight matches the M, sharp mitred corners ---- */
+  var MK_A = 'M0 0L10 21V36L46 0H60L17 43L74 100H60L10 50V100H0Z';                 /* block K */
+  var MK_B = 'M0 0L10 21V36L55 0H71L10 48.8L74 100H58L10 61.6V100H0Z';             /* chevron K */
+  var MK_C = 'M0 0H10V36L46 0H60L17 43L74 100H60L10 50V100H0Z';                    /* flat-top block K */
+  var MK_D = 'M0 0L10 21V36L46 0L53 7L17 43L74 100H60L10 50V100H0Z';               /* arm ends in a slanted cut */
+  var MK_E = 'M0 0L10 21V48L58 0H72L17 55L62 100H48L10 62V100H0Z';                 /* low junction, long arm */
+  var MR_A = 'M0 0H50L68 18V38L50 56L72 100H58L36 56H10V100H0ZM10 10V46H46L58 34V22L46 10Z';   /* chamfered R */
+  var MR_B = 'M0 0H44L70 27L43 54L72 100H58L29 54H10V100H0ZM10 10V44H39L56.5 26.5L40 10Z';      /* arrow R */
+  var MR_C = 'M0 0H52L68 16V56L72 100H58L54 56H10V100H0ZM10 10V46H58V20L48 10Z';                /* stem R: two near-vertical strokes */
+  var MFISH = 'M16 29C20 20 30 15 40 21L49 15Q46 21 47 28Q46 35 49 41L40 36C30 42 20 38 16 29ZM20.8 27a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z';
+  function mFish(cx, cy, s) {
+    return '<path ' + fp('letters') + ' fill-rule="evenodd" transform="translate(' + cx + ' ' + cy + ') scale(' + s + ') translate(-32.5 -28.5)" d="' + MFISH + '"/>';
+  }
+  function wmMStyleKR(k, r) {
+    var K = { A: MK_A, B: MK_B, C: MK_C, D: MK_D, E: MK_E }[k];
+    var R = { A: { d: MR_A, f: mFish(34, 28, 0.85) }, B: { d: MR_B, f: mFish(30, 27, 0.7) }, C: { d: MR_C, f: mFish(34, 28, 0.85) } }[r];
+    return '<g transform="translate(-11.7 0)">' +
+      '<g transform="translate(' + MTX.toFixed(3) + ' ' + MTY.toFixed(3) + ') scale(' + MS.toFixed(4) + ')">' +
+        '<path ' + fp('mout') + ' d="' + MO + '"/>' +
+        '<path ' + fp('cat') + ' fill-rule="evenodd" transform="translate(-9.6 -10.4) scale(1.2)" d="' + HM + '"/>' +
+      '</g>' +
+      iFishScale(115.4) +
+      '<path ' + fp('letters') + ' transform="translate(141.4 0)" d="' + K + '"/>' +
+      iFishScale(228.4) +
+      '<g transform="translate(256.4 0)"><path ' + fp('letters') + ' fill-rule="evenodd" d="' + R.d + '"/>' + R.f + '</g>' +
+      iFishScale(341.4) +
+    '</g>';
+  }
+
   /* reduced cat mark */
   function whisk(x, y, rot, flip) {
     return '<path ' + sk('whisk', 0.75) + ' transform="translate(' + x + ' ' + y + ') scale(' + flip + ' 1) rotate(' + rot + ')" d="M0 0H26M8 0L13-4M8 0L13 4M16 0L20-3M16 0L20 3"/>';
@@ -398,10 +427,32 @@ noscript p{margin:24px;font-size:18px}
   var WM_DERIVED = { mout: 'var(--wm)', cat: 'var(--wm)', letters: 'var(--wm)' };
   var MARK_DERIVED = { head: 'var(--mark)', eye: 'var(--mark)', scale: 'var(--mark)', whisk: 'var(--mark)' };
 
+  /* the ten M-style K and R wordmark variants: [number, K style, R style, title, description] */
+  var M_STYLE_DEFS = [
+    [1, 'A', 'A', 'Wordmark — M-style K and R 1: block K, chamfered R', 'The fish-scale wordmark with a K and R redrawn to match the M: same stroke weight, sharp mitred corners and an M-like ear on the K stem. Block K with a chamfered R.'],
+    [2, 'B', 'B', 'Wordmark — M-style K and R 2: chevron K, arrow R', 'The same M-weight letters with a chevron K and an R whose bowl comes to an arrow point.'],
+    [3, 'A', 'B', 'Wordmark — M-style K and R 3: block K, arrow R', 'Block K paired with the arrow-point R.'],
+    [4, 'B', 'A', 'Wordmark — M-style K and R 4: chevron K, chamfered R', 'Chevron K paired with the chamfered R.'],
+    [5, 'C', 'A', 'Wordmark — M-style K and R 5: flat-top K, chamfered R', 'A flat-topped block K, so the stem has no ear, with the chamfered R.'],
+    [6, 'D', 'B', 'Wordmark — M-style K and R 6: slant-cut K, arrow R', 'A K whose arm ends in a slanted cut, with the arrow-point R.'],
+    [7, 'E', 'A', 'Wordmark — M-style K and R 7: low-junction K, chamfered R', 'A K with a low junction and a long upper arm, with the chamfered R.'],
+    [8, 'A', 'C', 'Wordmark — M-style K and R 8: block K, stem R', 'Block K with an R built from two near-vertical strokes, like the legs of the M.'],
+    [9, 'B', 'C', 'Wordmark — M-style K and R 9: chevron K, stem R', 'Chevron K with the stem R.'],
+    [10, 'D', 'C', 'Wordmark — M-style K and R 10: slant-cut K, stem R', 'Slant-cut K with the stem R.']
+  ];
+  function mStyleTile(d) {
+    return {
+      id: 'wordmark-fish-scale-is-m-style-' + d[0], vb: [1000, 600], title: d[3], desc: d[4],
+      controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('mout', 'M outline', 'var(--bone)'), ctl('cat', 'Cat head', 'var(--bone)'),
+                 ctl('letters', 'Letters (i, K, R, fish)', 'var(--bone)'), ctl('dots', 'Fish-scale i details', 'var(--oy)')],
+      art: function () { return bg(1000, 600) + '<g transform="' + place(2.4, 500, 300) + '">' + wmMStyleKR(d[1], d[2]) + '</g>'; }
+    };
+  }
+
   var SECTIONS = [
     {
       id: 'wordmark', title: 'Wordmark',
-      blurb: 'The original integrated cat-and-M wordmark is preserved, with an alternate version showing the cat head centered above the full word as a separate item.',
+      blurb: 'The original integrated cat-and-M wordmark is preserved, with an alternate version showing the cat head centered above the full word as a separate item. Ten more variants redraw the K and R in the M’s own weight and mitred style.',
       tiles: [{
         id: 'wordmark', hero: true, vb: [1000, 600], title: 'Embroidery wordmark',
         desc: 'The original design: the cat head is integrated into the bold block M. The cat’s eyes and the fish in the R are cut-outs, so the letters can stay one thread colour; only the round i dots take a second colour.',
@@ -438,7 +489,7 @@ noscript p{margin:24px;font-size:18px}
         controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('mout', 'Embroidery M', 'var(--bone)'), ctl('cat', 'Cat head', 'var(--bone)'),
                    ctl('letters', 'Letters (i, K, R)', 'var(--bone)'), ctl('dots', 'Fish-scale i details', 'var(--oy)')],
         art: function () { return bg(1000, 700) + '<g transform="' + place(1.9, 500, 370) + '">' + wmCatAboveEmbroideryMFishScale() + '</g>'; }
-      }]
+      }].concat(M_STYLE_DEFS.map(mStyleTile))
     },
     {
       id: 'mark', title: 'Cat mark',
