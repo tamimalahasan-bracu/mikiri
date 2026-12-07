@@ -627,6 +627,19 @@ noscript p{margin:24px;font-size:18px}
 
   }
 
+  /* Cat-above embroidery-M composition using variation 03's K and the original round i dots. */
+  function wmCatAboveEmbroideryMVar03RoundDots() {
+    return '<g transform="translate(-11.7 0)">' +
+      '<path ' + fp('mout') + ' d="' + EM + '"/>' +
+      '<path ' + fp('cat') + ' fill-rule="evenodd" transform="translate(129 -108) scale(.8)" d="' + HM + '"/>' +
+      iDot(115.4) +
+      '<path ' + fp('letters') + ' transform="translate(141.4 0)" d="' + K_FISH_C + '"/>' +
+      iDot(228.4) +
+      '<path ' + fp('letters') + ' fill-rule="evenodd" transform="translate(256.4 0)" d="' + R_FISH + '"/>' +
+      iDot(341.4) +
+    '</g>';
+  }
+
   function wmCatAboveEmbroideryMFishScale() {
 
     return '<g transform="translate(-11.7 0)">' +
@@ -943,7 +956,21 @@ noscript p{margin:24px;font-size:18px}
 
                    ctl('letters', 'Letters (i, K, R)', 'var(--bone)'), ctl('dots', 'Fish-scale i details', 'var(--oy)')],
 
-        art: function () { return bg(1000, 700) + '<g transform="' + place(1.9, 500, 370) + '">' + wmCatAboveEmbroideryMFishScale() + '</g>'; }
+        art: function () { return bg(1000, 700) + '<g transform="' + place(1.9, 500, 370) + '">' + wmCatAboveEmbroideryMFishScale() + '</g>'; },
+
+      }, {
+
+        id: 'wordmark-cat-above-ep-m-var03-k-round-i-dots', vb: [1000, 700], title: 'Cat above, embroidery M — variation 03 K, round i dots',
+
+        desc: 'Based on the cat-above embroidery-M fish-scale wordmark. Uses the tapered K from variation 03 and restores the original round i dots. The embroidery M, cat-above placement, and fish cutout in the R remain unchanged.',
+
+        controls: [ctl('bg', 'Background', 'var(--ground)'), ctl('mout', 'Embroidery M', 'var(--bone)'), ctl('cat', 'Cat head', 'var(--bone)'),
+
+                   ctl('letters', 'Letters (i, K, R)', 'var(--bone)'), ctl('dots', 'i dots', 'var(--oy)')],
+
+        art: function () { return bg(1000, 700) + '<g transform="' + place(1.9, 500, 370) + '">' + wmCatAboveEmbroideryMVar03RoundDots() + '</g>'; }
+
+
 
       }]
 
