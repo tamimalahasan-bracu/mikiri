@@ -164,6 +164,10 @@ section.sec>p.blurb{margin:10px 0 0;max-width:62ch;color:var(--muted);font-size:
 
 }
 
+.chip .random-color{flex:none;width:30px;height:30px;padding:0;border:1px solid #cfcbb3;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.chip .random-color:hover{background:#f0eee3;border-color:var(--ground)}
+.chip .random-color:focus-visible{outline:2px solid var(--ground);outline-offset:2px}
+
 .chip input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 
 .chip input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.22);border-radius:10px}
@@ -1476,6 +1480,21 @@ noscript p{margin:24px;font-size:18px}
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
+  function randomColor() {
+    var h = Math.random() * 360, sat = 48 + Math.random() * 28, light = 38 + Math.random() * 30;
+    var c = (1 - Math.abs(2 * light / 100 - 1)) * sat / 100;
+    var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    var m = light / 100 - c / 2, rgb;
+    if (h < 60) rgb = [c, x, 0];
+    else if (h < 120) rgb = [x, c, 0];
+    else if (h < 180) rgb = [0, c, x];
+    else if (h < 240) rgb = [0, x, c];
+    else if (h < 300) rgb = [x, 0, c];
+    else rgb = [c, 0, x];
+    return '#' + rgb.map(function (v) { return Math.round((v + m) * 255).toString(16).padStart(2, '0'); }).join('');
+  }
+
+
 
 
   function chipHtml(id, label, hint, title) {
@@ -1483,6 +1502,8 @@ noscript p{margin:24px;font-size:18px}
     return '<div class="chip">' +
 
       '<input type="color" id="' + id + '" value="#000000" aria-label="' + esc(title ? title + ': ' + label : label) + ' colour">' +
+
+      '<button type="button" class="random-color" title="Randomize ' + esc(label) + ' colour" aria-label="Randomize ' + esc(label) + ' colour">↻</button>' +
 
       '<div class="t"><label for="' + id + '">' + esc(label) + '</label>' +
 
@@ -1894,6 +1915,8 @@ noscript p{margin:24px;font-size:18px}
 
       color.addEventListener('input', function () { setBase(b.key, color.value); });
 
+      box.querySelector('.random-color').addEventListener('click', function () { setBase(b.key, randomColor()); });
+
       hex.addEventListener('change', function () {
 
         var v = parseHex(hex.value);
@@ -2081,6 +2104,8 @@ noscript p{margin:24px;font-size:18px}
       t.chips[c.key] = { box: box, color: color, hex: hex };
 
       color.addEventListener('input', function () { showHl(t, c); setColor(t, c, color.value); });
+
+      box.querySelector('.random-color').addEventListener('click', function () { setColor(t, c, randomColor()); });
 
       color.addEventListener('change', function () { hideHl(t); });
 
