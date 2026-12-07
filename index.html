@@ -271,6 +271,7 @@ noscript p{margin:24px;font-size:18px}
           <p class="gl" id="pre-gl">Palettes to try</p>
 
           <div class="presets" id="presets" role="group" aria-labelledby="pre-gl"></div>
+          <button class="btn" id="random-palette" type="button">↻ Randomize from my palettes</button>
 
         </div>
 
@@ -1838,8 +1839,210 @@ noscript p{margin:24px;font-size:18px}
     { name: 'Biolume algae', c: ['#062b2a', '#e2f4d9', '#42ffb0'] },
 
     { name: 'Synthetic saffron', c: ['#261b12', '#f9edcf', '#ffcf00'] }
+,
 
+    { name: 'Limestone', c: ['#393832', '#eee9dc', '#b4a58c'] },
+
+    { name: 'Graphite linen', c: ['#252729', '#e8e5dc', '#9b9b91'] },
+
+    { name: 'Mushroom', c: ['#40372f', '#eee4d6', '#b49a83'] },
+
+    { name: 'Chalk & pewter', c: ['#34383a', '#f2f0e9', '#aeb2b0'] },
+
+    { name: 'Warm concrete', c: ['#45413b', '#eee7da', '#b7a18a'] },
+
+    { name: 'Ink wash', c: ['#202426', '#e7e4dc', '#87908e'] },
+
+    { name: 'Oat & umber', c: ['#3b3028', '#f1e8d8', '#c0a27d'] },
+
+    { name: 'Ash paper', c: ['#343638', '#f0eee8', '#aaa69d'] },
+
+    { name: 'Soft espresso', c: ['#382a25', '#eee5d9', '#b68d77'] },
+
+    { name: 'Pumice', c: ['#3c403d', '#eee9dd', '#a7a99e'] },
+
+    { name: 'Terracotta field', c: ['#4a2921', '#f1e2cf', '#c47755'] },
+
+    { name: 'Cedar earth', c: ['#302b22', '#e9dfc8', '#a8754d'] },
+
+    { name: 'Desert sage', c: ['#394236', '#eee6d2', '#b5a16d'] },
+
+    { name: 'Canyon dust', c: ['#512e27', '#f0dfc8', '#d18b65'] },
+
+    { name: 'Olive pottery', c: ['#343a25', '#e8dfc5', '#b29b55'] },
+
+    { name: 'Burnt sienna', c: ['#43251f', '#f0dfcf', '#c45f3d'] },
+
+    { name: 'Moss terracotta', c: ['#303c34', '#eee3d1', '#bb7657'] },
+
+    { name: 'Sandstone', c: ['#4b3b2b', '#f1e7d5', '#c6a47b'] },
+
+    { name: 'Walnut leaf', c: ['#33291f', '#e7dfc9', '#8b9364'] },
+
+    { name: 'Ochre studio', c: ['#46301c', '#f3e7cb', '#c69a37'] },
+
+    { name: 'Deep Atlantic', c: ['#142d43', '#e8edf0', '#5d91a8'] },
+
+    { name: 'Blue slate', c: ['#283846', '#e9e7df', '#879ca8'] },
+
+    { name: 'Indigo paper', c: ['#202d48', '#eee9dc', '#7283a7'] },
+
+    { name: 'Petrol blue', c: ['#163b42', '#e8e9df', '#6d9a91'] },
+
+    { name: 'Cobalt & cream', c: ['#172d66', '#f3eddf', '#6688c7'] },
+
+    { name: 'Storm coast', c: ['#303b4a', '#e9e8e2', '#9aa8b2'] },
+
+    { name: 'Midnight denim', c: ['#202b3b', '#e9e2d4', '#8c9cae'] },
+
+    { name: 'Glacier ink', c: ['#1e3843', '#eaf0ed', '#91b7b7'] },
+
+    { name: 'Prussian blue', c: ['#172c3c', '#e9e3d6', '#b28b62'] },
+
+    { name: 'Blue hour', c: ['#25233e', '#f0eaf0', '#9a8bc1'] },
+
+    { name: 'Laurel', c: ['#293b31', '#edf0df', '#91a17d'] },
+
+    { name: 'Pine & parchment', c: ['#20372e', '#eee7d7', '#b1a477'] },
+
+    { name: 'Eucalyptus', c: ['#354440', '#edf0e9', '#9aafa3'] },
+
+    { name: 'Juniper', c: ['#263b3b', '#e9e9dc', '#829b8b'] },
+
+    { name: 'Fern study', c: ['#35402b', '#eee8d5', '#a5a66f'] },
+
+    { name: 'Deep moss', c: ['#29352a', '#e7e4d2', '#8d9366'] },
+
+    { name: 'Cypress', c: ['#24352e', '#eee8dd', '#9b8064'] },
+
+    { name: 'Sea glass', c: ['#24413e', '#e8eee6', '#8bb9ac'] },
+
+    { name: 'Olive ink', c: ['#353b22', '#eee8d5', '#b6a45e'] },
+
+    { name: 'Basil stone', c: ['#354239', '#e9e7dc', '#a0a58b'] },
+
+    { name: 'Bordeaux paper', c: ['#401c27', '#f1e6dc', '#b66b75'] },
+
+    { name: 'Garnet', c: ['#351923', '#eee3d9', '#a34b5b'] },
+
+    { name: 'Brick velvet', c: ['#49251f', '#f0e3d4', '#bd705a'] },
+
+    { name: 'Rosewood', c: ['#3c2528', '#f1e7df', '#b77f83'] },
+
+    { name: 'Mulberry', c: ['#38243a', '#eee4e8', '#a77a9b'] },
+
+    { name: 'Chilli oil', c: ['#3c201b', '#f1e4d4', '#d45c3d'] },
+
+    { name: 'Cranberry ink', c: ['#351d2c', '#f2e8e2', '#c16d83'] },
+
+    { name: 'Dusty wine', c: ['#442a35', '#eee5df', '#b68b9b'] },
+
+    { name: 'Vermilion craft', c: ['#39221d', '#f0e4d3', '#d85b42'] },
+
+    { name: 'Fig & blush', c: ['#382832', '#f1e5df', '#b77b80'] },
+
+    { name: 'Powder lilac', c: ['#343044', '#f0eaf2', '#b9a9d2'] },
+
+    { name: 'Pale celadon', c: ['#2d403d', '#edf0e5', '#b8d0bf'] },
+
+    { name: 'Peach paper', c: ['#44302e', '#f6e8dc', '#e6ad94'] },
+
+    { name: 'Blue chalk', c: ['#2b3945', '#edf0ef', '#b4cbd7'] },
+
+    { name: 'Buttercream', c: ['#3b3524', '#f4edcf', '#d6c27b'] },
+
+    { name: 'Misty rose', c: ['#3d2c34', '#f3e8e8', '#d5b0b8'] },
+
+    { name: 'Lavender grey', c: ['#34323f', '#eeedf0', '#b1adbf'] },
+
+    { name: 'Mint porcelain', c: ['#263c39', '#edf3e9', '#a9d2c0'] },
+
+    { name: 'Apricot haze', c: ['#443027', '#f4e8d8', '#e2b28a'] },
+
+    { name: 'Pistachio milk', c: ['#343b2b', '#f0efdc', '#c1cb91'] },
+
+    { name: 'Malachite', c: ['#103c35', '#eee8d8', '#39a58b'] },
+
+    { name: 'Amethyst', c: ['#2e2045', '#eee7f0', '#9b78c5'] },
+
+    { name: 'Sapphire', c: ['#142b53', '#eee9df', '#477bc0'] },
+
+    { name: 'Ruby lacquer', c: ['#451725', '#f2e6df', '#c83e58'] },
+
+    { name: 'Topaz', c: ['#3c2d18', '#f2e8d1', '#d0a23f'] },
+
+    { name: 'Teal velvet', c: ['#123b40', '#e8e9df', '#4c9c9b'] },
+
+    { name: 'Obsidian jade', c: ['#1d302b', '#e9e5d8', '#8eaa78'] },
+
+    { name: 'Imperial plum', c: ['#34203b', '#f0e8e2', '#ad78a9'] },
+
+    { name: 'Peacock', c: ['#173443', '#e9e8dd', '#4d9b9a'] },
+
+    { name: 'Garnet gold', c: ['#3a1c24', '#f0e5d5', '#c49a52'] },
+
+    { name: 'Persimmon pop', c: ['#24252a', '#f1eadc', '#f06b45'] },
+
+    { name: 'Lemon signal', c: ['#252b27', '#f0ebd9', '#e2d64b'] },
+
+    { name: 'Electric blue', c: ['#151e3b', '#f2eee5', '#477cff'] },
+
+    { name: 'Coral flash', c: ['#30232a', '#f4e9df', '#ff7466'] },
+
+    { name: 'Acid lime', c: ['#20251e', '#f0eddf', '#b5dc38'] },
+
+    { name: 'Tangerine ink', c: ['#29232a', '#f1e8d9', '#f28a32'] },
+
+    { name: 'Fuchsia noir', c: ['#241b2a', '#f4e8ed', '#dc5da5'] },
+
+    { name: 'Turquoise spark', c: ['#1b3035', '#eaf0e8', '#42c5bb'] },
+
+    { name: 'Signal red', c: ['#272326', '#f1e9df', '#e44336'] },
+
+    { name: 'Citrus olive', c: ['#303321', '#f0ead8', '#d0c63e'] },
+
+    { name: 'Aizome', c: ['#1d3340', '#e9e1d0', '#9b6046'] },
+
+    { name: 'Shikkoku', c: ['#202322', '#e9e4d8', '#9b8061'] },
+
+    { name: 'Beni & washi', c: ['#3d2024', '#f0e7d9', '#bd6255'] },
+
+    { name: 'Koke moss', c: ['#303a2b', '#eee8d8', '#9a9b69'] },
+
+    { name: 'Sumi persimmon', c: ['#242322', '#eee4d4', '#c76b45'] },
+
+    { name: 'Ruri porcelain', c: ['#1e344c', '#f0eadf', '#829bb5'] },
+
+    { name: 'Kakishibu', c: ['#43271f', '#eee2ce', '#a65d3e'] },
+
+    { name: 'Take bamboo', c: ['#2c3b32', '#eee8d7', '#b3a36a'] },
+
+    { name: 'Fuji dusk', c: ['#302b43', '#eee8e8', '#a69ac4'] },
+
+    { name: 'Nami sea', c: ['#1f3a43', '#e8e9df', '#83a9a7'] },
+
+    { name: 'Library green', c: ['#26372e', '#e8dfc9', '#b28a52'] },
+
+    { name: 'Old cinema', c: ['#2d2930', '#eee5d9', '#b47a61'] },
+
+    { name: 'Racing heritage', c: ['#1d3035', '#eee7d9', '#c45b3e'] },
+
+    { name: 'Antique rose', c: ['#412a31', '#f0e5dc', '#c08a8b'] },
+
+    { name: 'Brass & tobacco', c: ['#35291f', '#e9dfc9', '#b18b4e'] },
+
+    { name: 'Vintage petrol', c: ['#20383b', '#e9e4d6', '#a47b5c'] },
+
+    { name: 'Faded indigo', c: ['#29364a', '#ece5d7', '#b18b72'] },
+
+    { name: 'Cognac label', c: ['#3b291e', '#f0e4d0', '#c17c45'] },
+
+    { name: 'Old botanical', c: ['#344033', '#e9e5d4', '#a4a17a'] },
+
+    { name: 'Café noir', c: ['#2c2522', '#eee5d8', '#a8795d'] }
   ];
+
+
 
 
 
@@ -1937,16 +2140,21 @@ noscript p{margin:24px;font-size:18px}
 
     }).join('');
 
-    pre.addEventListener('click', function (e) {
-
-      var btn = e.target.closest('.preset'); if (!btn) return;
-
-      var p = PRESETS[+btn.dataset.i];
-
+    function applyPreset(p) {
       BASE.forEach(function (b, i) { root.style.setProperty('--' + b.key, p.c[i]); });
-
       syncBaseChips(); syncTileChips(); renderLogo();
+    }
 
+    pre.addEventListener('click', function (e) {
+      var btn = e.target.closest('.preset'); if (!btn) return;
+      applyPreset(PRESETS[+btn.dataset.i]);
+    });
+
+    document.getElementById('random-palette').addEventListener('click', function () {
+      var current = BASE.map(function (b) { return getBase(b.key); }).join().toLowerCase();
+      var choices = PRESETS.filter(function (p) { return p.c.join().toLowerCase() !== current; });
+      var chosen = choices[Math.floor(Math.random() * choices.length)];
+      applyPreset(chosen || PRESETS[Math.floor(Math.random() * PRESETS.length)]);
     });
 
     document.getElementById('reset-all').addEventListener('click', function () {
@@ -2003,9 +2211,10 @@ noscript p{margin:24px;font-size:18px}
 
       '<details class="svg-id-panel"><summary>Show SVG element IDs</summary><p class="svg-id-note">IDs assigned to the SVG elements in this artwork. Use these exact values when editing the SVG.</p><ul class="svg-id-list"></ul></details>' +
 
-      '<div class="meta"><h3>' + esc(cfg.title) + '</h3><p class="d">' + esc(cfg.desc) + '</p>' +
+      '<div class="meta"><h3>' + esc(cfg.title) + '</h3>' +
 
       '<div class="colors" role="group" aria-labelledby="' + gid + '"><p class="gl" id="' + gid + '">Colours in this tile</p><div class="chips">' + chips + '</div></div>' +
+
 
       '<div class="actions"><button type="button" class="btn primary" data-act="dl">Download SVG</button>' +
 
@@ -2126,6 +2335,8 @@ noscript p{margin:24px;font-size:18px}
       box.addEventListener('focusout', function (e) { if (!box.contains(e.relatedTarget)) hideHl(t); });
 
     });
+
+
 
     t.reset.addEventListener('click', function () { resetTile(t); });
 
